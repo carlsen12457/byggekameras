@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betonmast — Byggeplasskameraer</title>
+<style>
+  :root{
+    --bm-yellow:#FFE600; --bm-black:#2C2C2A; --bm-bg:#1a1a19;
+    --bm-card:#222220; --bm-border:#3a3a37;
+    --green:#39d353; --red:#ff4d4d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;border-radius:0;}
+  html,body{background:var(--bm-bg);color:#fff;font-family:'Calibri','Segoe UI',sans-serif;}
+  body{min-height:100vh;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;
+    background:var(--bm-black);padding:14px 24px;border-bottom:4px solid var(--bm-yellow);
+    position:sticky;top:0;z-index:40;}
+  .brand{display:flex;align-items:center;gap:18px;}
+  .brand .logo{height:26px;width:auto;display:block;}
+  .brand .divider{width:1px;height:26px;background:var(--bm-border);}
+  .brand .page-title{font-size:13px;letter-spacing:3px;color:#bbb;text-transform:uppercase;font-weight:600;}
+  .controls{display:flex;align-items:center;gap:14px;}
+  .clock{font-variant-numeric:tabular-nums;font-size:13px;color:#bbb;letter-spacing:1px;}
+  .btn{background:var(--bm-yellow);color:var(--bm-black);border:none;padding:9px 16px;
+    font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;cursor:pointer;
+    font-family:inherit;transition:filter .15s;}
+  .btn:hover{filter:brightness(.9);}
+  .btn.ghost{background:transparent;color:#bbb;border:1px solid var(--bm-border);}
+  .btn.ghost:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);filter:none;}
+  .stripe{height:8px;background:repeating-linear-gradient(-55deg,
+    var(--bm-yellow),var(--bm-yellow) 14px,var(--bm-black) 14px,var(--bm-black) 28px);}
+  .filterbar{display:flex;gap:8px;padding:16px 24px 0;flex-wrap:wrap;}
+  .chip{background:var(--bm-card);color:#ccc;border:1px solid var(--bm-border);padding:6px 14px;
+    font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:all .15s;}
+  .chip.active{background:var(--bm-yellow);color:var(--bm-black);border-color:var(--bm-yellow);font-weight:700;}
+  .grid{display:grid;gap:16px;padding:16px 24px 40px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}
+  .card{background:var(--bm-card);border:1px solid var(--bm-border);overflow:hidden;cursor:pointer;transition:border-color .15s;}
+  .card:hover{border-color:var(--bm-yellow);}
+  .frame{position:relative;aspect-ratio:16/9;background:#000;}
+  .frame iframe,.frame video{width:100%;height:100%;border:0;display:block;}
+  .dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;z-index:5;box-shadow:0 0 0 2px rgba(0,0,0,.4);}
+  .dot.online{background:var(--green);}.dot.offline{background:var(--red);}.dot.unknown{background:var(--bm-yellow);}
+  .meta{padding:12px 14px;display:flex;flex-direction:column;gap:6px;}
+  .meta h3{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#fff;transition:color .15s;}
+  .card:hover .meta h3{color:var(--bm-yellow);}
+  .meta .row{display:flex;justify-content:space-between;align-items:center;}
+  .meta .zone{font-size:11px;color:#888;letter-spacing:1px;text-transform:uppercase;}
+  .meta .st{font-size:11px;font-weight:700;letter-spacing:1px;}
+  .st.online{color:var(--green);}.st.offline{color:var(--red);}.st.unknown{color:var(--bm-yellow);}
+  .empty{padding:80px 24px;text-align:center;color:#777;line-height:1.6;}
+  .modal{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;}
+  .modal.open{display:flex;}
+  .modal-head{position:absolute;top:0;left:0;right:0;z-index:10;
+    background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);padding:20px 24px;
+    display:flex;justify-content:space-between;align-items:flex-start;}
+  .modal-head h2{font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+  .modal-head .st{font-size:12px;font-weight:700;letter-spacing:1px;}
+  .modal-actions{display:flex;gap:8px;}
+  .icon-btn{background:transparent;border:1px solid #444;color:#fff;width:40px;height:40px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;font-family:inherit;transition:all .15s;}
+  .icon-btn:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);}
+  .modal-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;}
+  .modal-stage{width:100%;height:100%;max-height:88vh;aspect-ratio:16/9;transform-origin:center center;}
+  .modal-stage iframe,.modal-stage video{width:100%;height:100%;border:0;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <img class="logo" src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABEALMDASIAAhEBAxEB/8QAHQABAAICAwEBAAAAAAAAAAAAAAYIBQcCAwQJAf/EAEQQAAEDBAECAwMEDQwDAAAAAAEAAgMEBQYRBxIhCDFREyJBFDJxgRUWNTdCYXN2kZShs9EXIzM2OFJWdYKFsbKTtNL/xAAbAQEAAQUBAAAAAAAAAAAAAAAAAwECBAUGB//EAC0RAAEDAgUCBgICAwAAAAAAAAEAAhEDBAUSITFBBlEHEyJxkaEUFTJh0eHw/9oADAMBAAIRAxEAPwCmSIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsvSYxklXTR1NLYLnPDIOpkkdK9zXD1BA7rlNimTwxOllx27MY0bc51I8AD18lenjK9SY94brFeordUXJ9JaY3tpYP6SU710t7Hv3Uxw6+3C940brfseqMcJ6iaasmY9wjA+e7XzR59j37Lyi68RLug+oRbNLWvLZz6kg9t/qFtmYcxwHq1InZfOGgxvIK+lbVUNkuNTA/fTJFTPc0/QQNLnU4tktNA+eox+6QxMG3PfSvDWj8ZIV5PDzWtouB4bhTwOqWQGtmjii85A2WQhrfp1oLXXI3O1feMHuttm4yyOgjng6XVM4IZENg7PuDt2Wzo9YYhc31S3oWwLWPyk5wDvEwY+lE6zptYHOduJ2VZPtPyv/AA1d/wBTk/guisxvIaJjH1djuVO17xGwyUz2hzj5NGx3J9FfXg3lmi5Tp7tNR2eototz4muEswf19Yce2gNa6P2qE3bl23ZVzLZuPRYZopbdkG3VMkrXMeYmSDYbrY76I9NKGl1nipuatCpZgGkMz/VsIn/olXGypZQ4P320VRxiGVkbGNXf9Tk/gvLVWC+UlTBTVVnuEE1Q7phjkp3NdIfRoI7n6Ffjl7lmi47vlitVVZ6ivdd3FrHxzBgj05re4IO/nLz87sYb3xxIWNL25bSgO13ALXbH7B+hQWvX17UdSNW1DWVA4tObfKDPHcRqqusGCYdqI47qhl1s13tQjdc7ZWUQk2GGeFzOrXnrY7ruqscyClgbUVVkuMELnNa18lM9rSXHQGyPir3eJvB2ZvxZXRwxdVytm62iIHcuaD1M+hzdjXqGn4Lo59BHEtrBGj9k7Z+/jUlp4h/ktt8tIZnvLXCdtoI01mfkKj8Oyl2ugEqitysF8tlOKm42evo4S4NEk9O5jdnyGyPPsVwtdlvF1Y99stdbWtjIDzBA54aT66HZfRLmnFW5nxherD7PrnkpzJTeolZ7zNfWNfWov4UMRfivEdDJVQmKuuzjXTNcO4a7tGD/AKAD9ajZ4kMOGOujSHmBwblncETMx/R4VThp80NnSN1Rmmx+/VNTPTU9muE09OemaNlM9zoz6OAHb616TiGVgb+1q7/qcn8Fe7hprRk/Izg0BxyV4J13P8zGufFHK1FyBkeQ2WltFRQvskgjfJJKHCX33t2AB2+Z+1UuOv71hqOpWoc2mGlxzbZgI47mFVuHsMS7Uzx2VAqGyXmuqJqeitNdUTQHUscUDnOjPo4AdvrXqlxPKIYnyy47dmRsaXOc6keA0DzJOlfnieGCPJeQnxxRtkdkZDi1oBI+TQEb+sn9JUS5l5QyPHrJeLZc+M7uKSopZqdlwgqmSwae1zQ8lre3ro6KlpdeXdzeC2t7Zp0adXgHUA6TExPCtNgxrMznfSpnHiWUyMbIzHLs5jgC1wpHkEH4+S6q7G8hoKV9VW2O5U1OzXXLLTPa1uzobJGvNXa8PHMVDyDKccprJU0Mlrt0bnSyTNeJOnpZ2AHb1UB8VnMVC6iyTi/7CVHyncLflvtm9HYsl+brfl281mWnVeLVsT/XuswCILvVs0ker4MwrH2lIUvMD/rlVOREXoK16IiIiIiIiv7x9NkFP4ZbNNisLJ70y0RmjjeAWufvyOyB5bWaximvOdcd1Nt5NxiG31E7nQzU0c22yNABEgIO2nZPbfwVW8L8S2VYtiltx2ksFlnp7fA2COSX2vW4D4nTgNrKVPiyzaSB8cWP2GF7mkNeGyktProv0vELrozGnVahpUmgmoXB+aHDXTnbnaZW8Ze0ABJO0Rwt5+HIVNDwFTC2QioqqcVgpo3ntI9sj+lp+kgBa45Vy3nGt46vtJkHH9toLVLSObVVMc+3RM+LgOs/8LW3HviMynDMVp8fo7JaKqGB8jxLOJOtxe8uO+lwHmV6M28SuVZXidyxyssNlgp7hAYJJIva9bQfiNuI2tnR6WxOlitS4dbse11TNmcdQM0yII99QVE66pGkG5iCAtgeAL7nZh+WpP8AiVQPE/7aP+/1P/WRRLhjl+98XQXOG0Wy31ouLonSGq6/d6A4DXSR/eKwEWc3eDk05/Sx08Ny+XurRGGkxhziSW6J30kEjz33XRHAbx2J4hXgZazMrTPOUDXtqsf8hnlU28tOvyrW+J/A8qy7MMOrsftbq2nt8jjUvEjW+zBkYfiRvsCpbzt91+Ovzupf+r1oUeLXM9d8asB/83/2ozmXiGyzJ7tYK6qtdqgZZK9lfFBE1/TLI3y6iXE67ny15rlLXpXHXfj0q9NoZRDwCHanMDvr39llPu6HqLSZMfSuBlGZQWDkLGserS1tPfY54onn8GdnSWAn0cOofSWrA+JT73dN/nVv/wDYYqkcp805Hn1wstfVUNDbaizzGamfSde+olp2epx8ukLN514i8oy6wxWivslohjjqoKn2kQk6i6J4eB3drRI7qy06Cv7eraV2tEtPrEjhxII7yI+FV9/TcHtn2+Fc6/3ttqvGP0cmgy61j6TZOtOEMkjf0mPX1r9o7w2fNLjYWFpFFQ087gPMOlfKNfojCpPyL4g8uzGltbDRW601Frrm11NU0gcXtka1zR88ka94/BdOC8/ZrjV8u16qxSX2vucUEUsta0gtbF19IAjLR+GViDw4xA2uchvmRETzm3nb+M8q/wDZU88cf6/yrYcNf1l5F/OWT9zGsjx3euOLpfL1T4XBao7jTv1czSUIheXdTh77g0dXvB3r8VVDFvEflGP198rKaxWaV95rzXTCT2mmPLWt6W6d5aaPNR3jDmK94DkF+vNttduqpr1IJJmVHX0xnrc73elwPm8+ay7joPEa4rvOji1gaA4QSAA7N7Rp/asbf025R7ytrZDRcxwc25jfONGVD6MXFsNUwSMMMj2xMd0uY86J04dx379it+8S3POLvjs/8oNgprVcI5fZtbE4ObOzpHvEbOu+xpVTxzxK5VZK29VVPYbLI6715rpQ/wBrpjzGyPTdO8tRg9/UrLyeLTNXRuazHbAxxGg7Up0fX56lxbpjGb6iygLan6Q0B8w/QAamdfj2VKN1RYS7MdZ04Wf8JUENNzxn1NTxtihibOyNjRoNaKnQA/Fpam8VH3+Mk/KRfuWLxcYcsX3A8su+S0lFQ19ZdWuFQKkODduk6yR0kfFR7kXKqzNsxr8nr6aCmqa1zXPig30N6WhvbZJ+C7LD8Gu6GPVL2oBkNMNmeRlnTfgrCqVmOtwwbzKjyIi7FYaIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIi//9k=" alt="Betonmast">
+    <span class="divider"></span>
+    <span class="page-title">Byggeplasskameraer</span>
+  </div>
+  <div class="controls">
+    <span class="clock" id="clock"></span>
+    <a class="btn ghost" href="admin.html">Admin</a>
+    <button class="btn" onclick="refreshAll()">↻ Oppdater</button>
+  </div>
+</div>
+<div class="stripe"></div>
+
+<div class="filterbar" id="filterbar"></div>
+<div class="grid" id="grid"><div class="empty">Laster kameraer…</div></div>
+
+<div class="modal" id="modal">
+  <div class="modal-head">
+    <div><h2 id="m-title"></h2><span class="st" id="m-status"></span></div>
+    <div class="modal-actions">
+      <button class="icon-btn" onclick="zoomStep(0.25)" title="Zoom inn">+</button>
+      <button class="icon-btn" onclick="zoomStep(-0.25)" title="Zoom ut">−</button>
+      <button class="icon-btn" onclick="zoomReset()" title="Tilbakestill">⤢</button>
+      <button class="icon-btn" onclick="closeModal()" title="Lukk">✕</button>
+    </div>
+  </div>
+  <div class="modal-body" id="modal-body"><div class="modal-stage" id="modal-stage"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>
+let CAMERAS = [];
+let activeZone = "ALLE";
+let zoom = 1;
+const hlsInstances = [];
+
+async function loadCameras(){
+  try{
+    const res = await fetch("cameras.json?t=" + Date.now());
+    if(!res.ok) throw new Error(res.status);
+    CAMERAS = await res.json();
+  }catch(e){
+    document.getElementById("grid").innerHTML =
+      '<div class="empty">Kunne ikke laste <code>cameras.json</code>.<br>' +
+      'Sjekk at filen ligger i samme mappe som <code>index.html</code>.<br>' +
+      '(Hvis du åpner lokalt: bruk en lokal server, ikke file:// — se README.)</div>';
+    return;
+  }
+  renderFilter(); renderGrid();
+}
+
+function buildPlayer(cam){
+  if(cam.stream_type === "iframe"){
+    const f=document.createElement("iframe");
+    f.src=cam.stream_url; f.allow="autoplay; fullscreen"; f.loading="lazy"; return f;
+  }
+  if(cam.stream_type === "mp4"){
+    const v=document.createElement("video");
+    v.src=cam.stream_url; v.autoplay=true; v.muted=true; v.loop=true; v.playsInline=true; return v;
+  }
+  if(cam.stream_type === "hls"){
+    const v=document.createElement("video");
+    v.autoplay=true; v.muted=true; v.playsInline=true; v.controls=true;
+    if(window.Hls && Hls.isSupported()){
+      const h=new Hls(); h.loadSource(cam.stream_url); h.attachMedia(v); hlsInstances.push(h);
+    }else if(v.canPlayType("application/vnd.apple.mpegurl")){ v.src=cam.stream_url; }
+    return v;
+  }
+  const d=document.createElement("div");
+  d.style.cssText="color:#888;display:flex;align-items:center;justify-content:center;height:100%;";
+  d.textContent="Ukjent strømtype"; return d;
+}
+
+function zones(){ return ["ALLE", ...new Set(CAMERAS.map(c=>c.zone||"Standard"))]; }
+function renderFilter(){
+  const bar=document.getElementById("filterbar"); bar.innerHTML="";
+  if(zones().length<=2) return;
+  zones().forEach(z=>{
+    const c=document.createElement("button");
+    c.className="chip"+(z===activeZone?" active":""); c.textContent=z;
+    c.onclick=()=>{activeZone=z; renderFilter(); renderGrid();}; bar.appendChild(c);
+  });
+}
+function renderGrid(){
+  const grid=document.getElementById("grid"); grid.innerHTML="";
+  const list=CAMERAS.filter(c=>activeZone==="ALLE"||c.zone===activeZone);
+  if(list.length===0){ grid.innerHTML='<div class="empty">Ingen kameraer ennå. Legg til via Admin.</div>'; return; }
+  list.forEach(cam=>{
+    const card=document.createElement("div"); card.className="card"; card.onclick=()=>openModal(cam);
+    const frame=document.createElement("div"); frame.className="frame"; frame.appendChild(buildPlayer(cam));
+    const dot=document.createElement("div"); dot.className="dot "+(cam.status||"unknown"); frame.appendChild(dot);
+    const meta=document.createElement("div"); meta.className="meta"; const st=(cam.status||"unknown");
+    meta.innerHTML='<h3>'+cam.name+'</h3><div class="row"><span class="zone">'+(cam.zone||"Standard")+
+      '</span><span class="st '+st+'">'+st.toUpperCase()+'</span></div>';
+    card.appendChild(frame); card.appendChild(meta); grid.appendChild(card);
+  });
+}
+function openModal(cam){
+  zoom=1; document.getElementById("m-title").textContent=cam.name;
+  const st=(cam.status||"unknown"); const ms=document.getElementById("m-status");
+  ms.textContent=st.toUpperCase(); ms.className="st "+st;
+  const stage=document.getElementById("modal-stage"); stage.innerHTML=""; stage.style.transform="scale(1)";
+  stage.appendChild(buildPlayer(cam)); document.getElementById("modal").classList.add("open");
+}
+function closeModal(){ document.getElementById("modal").classList.remove("open"); document.getElementById("modal-stage").innerHTML=""; }
+function zoomStep(d){ zoom=Math.max(0.5,Math.min(3,zoom+d)); document.getElementById("modal-stage").style.transform="scale("+zoom+")"; }
+function zoomReset(){ zoom=1; document.getElementById("modal-stage").style.transform="scale(1)"; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+document.getElementById("modal-body").addEventListener("wheel",e=>{
+  if(!document.getElementById("modal").classList.contains("open")) return;
+  e.preventDefault(); zoomStep(e.deltaY>0?-0.1:0.1);
+},{passive:false});
+function refreshAll(){ hlsInstances.forEach(h=>{try{h.destroy()}catch(e){}}); hlsInstances.length=0; loadCameras(); }
+function tick(){ document.getElementById("clock").textContent=new Date().toLocaleString('nb-NO',
+  {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+setInterval(tick,1000); tick();
+loadCameras();
+</script>
+</body>
+</html>

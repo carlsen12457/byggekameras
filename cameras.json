@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Slippen (Drammen)",
+    "stream_url": "https://app.byggekamera.no/live/d01befb9-4d2c-46b7-a91b-1c5aa3bf3a48/Drammen",
+    "stream_type": "iframe",
+    "zone": "Standard",
+    "status": "online"
+  },
+  {
+    "name": "Knatten (Sandefjord)",
+    "stream_url": "https://app.byggekamera.no/live/d31c8e7c-0711-4ae3-a74b-5554f961a14e",
+    "stream_type": "iframe",
+    "zone": "Standard",
+    "status": "online"
+  },
+  {
+    "name": "Vestskogen (Tønsberg)",
+    "stream_url": "https://app.byggekamera.no/live/25565181-8efd-4d3c-be1a-9312ceeaadc2/Holmestrand",
+    "stream_type": "iframe",
+    "zone": "Standard",
+    "status": "online"
+  },
+  {
+    "name": "Jotun (Sandefjord)",
+    "stream_url": "https://app.byggekamera.no/live/34793165-ae34-4b16-9875-aba25b74934b/Larvik",
+    "stream_type": "iframe",
+    "zone": "Standard",
+    "status": "online"
+  },
+  {
+    "name": "Eikhaugen (Drammen)",
+    "stream_url": "https://app.byggekamera.no/live/3c26dbec-c1a7-456c-8555-6ebb459d81aa",
+    "stream_type": "iframe",
+    "zone": "Standard",
+    "status": "online"
+  }
+]

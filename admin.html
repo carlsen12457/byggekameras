@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betonmast \u2014 Admin</title>
+<style>
+  :root{--bm-yellow:#FFE600;--bm-black:#2C2C2A;--bm-bg:#1a1a19;--bm-card:#222220;--bm-border:#3a3a37;--green:#39d353;--red:#ff4d4d;}
+  *{box-sizing:border-box;margin:0;padding:0;border-radius:0;}
+  html,body{background:var(--bm-bg);color:#fff;font-family:'Calibri','Segoe UI',sans-serif;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--bm-black);padding:14px 24px;border-bottom:4px solid var(--bm-yellow);}
+  .brand{display:flex;align-items:center;gap:18px;}
+  .brand .logo{height:26px;}
+  .brand .divider{width:1px;height:26px;background:var(--bm-border);}
+  .brand .page-title{font-size:13px;letter-spacing:3px;color:#bbb;text-transform:uppercase;font-weight:600;}
+  .btn{background:var(--bm-yellow);color:var(--bm-black);border:none;padding:9px 16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;cursor:pointer;font-family:inherit;transition:filter .15s;}
+  .btn:hover{filter:brightness(.9);}
+  .btn.ghost{background:transparent;color:#bbb;border:1px solid var(--bm-border);}
+  .btn.ghost:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);filter:none;}
+  .btn.green{background:var(--green);color:#06210d;}
+  .stripe{height:8px;background:repeating-linear-gradient(-55deg,var(--bm-yellow),var(--bm-yellow) 14px,var(--bm-black) 14px,var(--bm-black) 28px);}
+  .wrap{padding:24px;max-width:1300px;margin:0 auto;}
+  .toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+  .toolbar .spacer{flex:1;}
+  table{width:100%;border-collapse:collapse;background:var(--bm-card);border:1px solid var(--bm-border);}
+  th{text-align:left;padding:12px 14px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#888;border-bottom:1px solid var(--bm-border);font-weight:600;}
+  td{padding:10px 14px;border-bottom:1px solid var(--bm-border);vertical-align:middle;font-size:14px;}
+  tr:last-child td{border-bottom:none;}
+  input,select{background:var(--bm-bg);border:1px solid var(--bm-border);color:#fff;padding:8px 10px;font-family:inherit;font-size:13px;width:100%;}
+  input:focus,select:focus{outline:none;border-color:var(--bm-yellow);}
+  .ord{display:flex;gap:4px;}
+  .ord button{background:var(--bm-bg);border:1px solid var(--bm-border);color:#ccc;width:30px;height:30px;cursor:pointer;font-size:14px;font-family:inherit;}
+  .ord button:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);}
+  .ord button:disabled{opacity:.3;cursor:default;}
+  .act{display:flex;gap:6px;justify-content:flex-end;}
+  .act button{width:32px;height:32px;border:1px solid var(--bm-border);background:var(--bm-bg);color:#ccc;cursor:pointer;font-size:14px;font-family:inherit;}
+  .act button:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);}
+  .act button.del:hover{border-color:var(--red);color:var(--red);}
+  .name-cell{font-weight:700;}
+  .url-cell{color:#888;font-family:monospace;font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;}
+  .dot.online{background:var(--green);}.dot.offline{background:var(--red);}.dot.unknown{background:var(--bm-yellow);}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:none;align-items:center;justify-content:center;padding:24px;}
+  .modal.open{display:flex;}
+  .sheet{background:var(--bm-card);border:1px solid var(--bm-border);width:100%;max-width:560px;}
+  .sheet-head{background:var(--bm-black);border-bottom:3px solid var(--bm-yellow);padding:16px 20px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+  .sheet-body{padding:20px;display:flex;flex-direction:column;gap:14px;}
+  .field label{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#888;margin-bottom:5px;}
+  .sheet-foot{padding:16px 20px;border-top:1px solid var(--bm-border);display:flex;gap:10px;justify-content:flex-end;}
+  .banner{background:#2a2a10;border:1px solid var(--bm-yellow);padding:12px 16px;margin-bottom:18px;font-size:13px;line-height:1.6;color:#e8e0a0;}
+  .banner code{background:#000;padding:1px 5px;color:var(--bm-yellow);}
+  .hint{font-size:11px;color:#666;margin-top:4px;}
+  .empty{padding:60px;text-align:center;color:#777;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <img class="logo" src="data:image/png;base64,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" alt="Betonmast">
+    <span class="divider"></span>
+    <span class="page-title">Admin &middot; Byggeplasskameraer</span>
+  </div>
+  <a class="btn ghost" href="index.html">Til visning</a>
+</div>
+<div class="stripe"></div>
+<div class="wrap">
+  <div class="banner">
+    Dette panelet redigerer kameraene i nettleseren. Endringene lagres <b>ikke</b> automatisk &mdash;
+    n&aring;r du er ferdig, trykk <b>Last ned cameras.json</b> og legg den oppdaterte filen i repoet
+    (eller be Claude Code committe den). Da g&aring;r endringene live.
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="openEdit(-1)">+ Legg til nytt kamera</button>
+    <button class="btn ghost" onclick="document.getElementById('file').click()">Last inn cameras.json</button>
+    <input type="file" id="file" accept=".json" style="display:none" onchange="importFile(event)">
+    <span class="spacer"></span>
+    <button class="btn green" onclick="downloadJson()">Last ned cameras.json</button>
+  </div>
+  <table>
+    <thead><tr>
+      <th style="width:90px">Rekkef&oslash;lge</th><th>Navn</th><th>Stream URL</th>
+      <th style="width:120px">Type / Sone</th><th style="width:100px;text-align:right">Handlinger</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="sheet-head" id="sheet-title">Nytt kamera</div>
+    <div class="sheet-body">
+      <div class="field"><label>Navn</label><input id="f-name" placeholder="F.eks. Slippen (Drammen)"></div>
+      <div class="field"><label>Stream URL</label><input id="f-url" placeholder="https://app.byggekamera.no/live/...">
+        <div class="hint">Lim inn hele embed-lenken fra byggekamera.no</div></div>
+      <div class="field"><label>Str&oslash;mtype</label>
+        <select id="f-type"><option value="iframe">iframe (byggekamera.no)</option>
+        <option value="hls">hls (.m3u8)</option><option value="mp4">mp4</option></select></div>
+      <div class="field"><label>Sone</label><input id="f-zone" placeholder="Standard" value="Standard"></div>
+      <div class="field"><label>Status</label>
+        <select id="f-status"><option value="online">online</option>
+        <option value="offline">offline</option><option value="unknown">unknown</option></select></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn ghost" onclick="closeEdit()">Avbryt</button>
+      <button class="btn green" onclick="saveEdit()">Lagre</button>
+    </div>
+  </div>
+</div>
+<script>
+let cameras = [];
+let editIndex = -1;
+async function init(){
+  try{ const r = await fetch("cameras.json?t="+Date.now()); if(r.ok) cameras = await r.json(); }catch(e){}
+  render();
+}
+function render(){
+  const tb=document.getElementById("rows"); tb.innerHTML="";
+  if(cameras.length===0){ tb.innerHTML='<tr><td colspan="5" class="empty">Ingen kameraer. Trykk Legg til nytt kamera.</td></tr>'; return; }
+  cameras.forEach(function(c,i){
+    const tr=document.createElement("tr");
+    tr.innerHTML=
+      '<td><div class="ord">'+
+        '<button onclick="move('+i+',-1)" '+(i===0?'disabled':'')+'>&uarr;</button>'+
+        '<button onclick="move('+i+',1)" '+(i===cameras.length-1?'disabled':'')+'>&darr;</button>'+
+      '</div></td>'+
+      '<td class="name-cell"><span class="dot '+(c.status||"unknown")+'"></span>'+esc(c.name)+'</td>'+
+      '<td class="url-cell" title="'+esc(c.stream_url)+'">'+esc(c.stream_url)+'</td>'+
+      '<td>'+esc(c.stream_type||"iframe")+'<br><span style="color:#666;font-size:12px">'+esc(c.zone||"Standard")+'</span></td>'+
+      '<td><div class="act"><button onclick="openEdit('+i+')" title="Rediger">&#9998;</button>'+
+        '<button class="del" onclick="del('+i+')" title="Slett">&#128465;</button></div></td>';
+    tb.appendChild(tr);
+  });
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];}); }
+function move(i,d){ const j=i+d; if(j<0||j>=cameras.length) return; const t=cameras[i]; cameras[i]=cameras[j]; cameras[j]=t; render(); }
+function del(i){ if(confirm('Slette '+cameras[i].name+'?')){ cameras.splice(i,1); render(); } }
+function openEdit(i){
+  editIndex=i;
+  const c = i>=0 ? cameras[i] : {name:"",stream_url:"",stream_type:"iframe",zone:"Standard",status:"online"};
+  document.getElementById("sheet-title").textContent = i>=0 ? "Rediger kamera" : "Nytt kamera";
+  document.getElementById("f-name").value=c.name||"";
+  document.getElementById("f-url").value=c.stream_url||"";
+  document.getElementById("f-type").value=c.stream_type||"iframe";
+  document.getElementById("f-zone").value=c.zone||"Standard";
+  document.getElementById("f-status").value=c.status||"online";
+  document.getElementById("modal").classList.add("open");
+}
+function closeEdit(){ document.getElementById("modal").classList.remove("open"); }
+function saveEdit(){
+  const obj={
+    name:document.getElementById("f-name").value.trim(),
+    stream_url:document.getElementById("f-url").value.trim(),
+    stream_type:document.getElementById("f-type").value,
+    zone:document.getElementById("f-zone").value.trim()||"Standard",
+    status:document.getElementById("f-status").value
+  };
+  if(!obj.name||!obj.stream_url){ alert("Navn og URL maa fylles ut."); return; }
+  if(editIndex>=0) cameras[editIndex]=obj; else cameras.push(obj);
+  closeEdit(); render();
+}
+function downloadJson(){
+  const blob=new Blob([JSON.stringify(cameras,null,2)+"\n"],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="cameras.json"; a.click(); URL.revokeObjectURL(a.href);
+}
+function importFile(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=function(){ try{ cameras=JSON.parse(r.result); render(); }catch(err){ alert("Ugyldig JSON-fil."); } };
+  r.readAsText(f); e.target.value="";
+}
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeEdit(); });
+init();
+</script>
+</body>
+</html>
