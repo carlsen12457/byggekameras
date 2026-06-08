@@ -61,6 +61,8 @@
     display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;font-family:inherit;transition:all .15s;}
   .icon-btn:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);}
   .modal-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;}
+  .pan-overlay{position:absolute;inset:0;z-index:5;display:none;cursor:grab;}
+  .pan-overlay.grabbing{cursor:grabbing;}
   .modal-stage{width:100%;height:100%;max-height:88vh;aspect-ratio:16/9;transform-origin:center center;}
   .modal-stage iframe,.modal-stage video{width:100%;height:100%;border:0;}
 </style>
@@ -94,7 +96,7 @@
       <button class="icon-btn" onclick="closeModal()" title="Lukk">✕</button>
     </div>
   </div>
-  <div class="modal-body" id="modal-body"><div class="modal-stage" id="modal-stage"></div></div>
+  <div class="modal-body" id="modal-body"><div class="pan-overlay" id="pan-overlay"></div><div class="modal-stage" id="modal-stage"></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
@@ -102,6 +104,8 @@
 let CAMERAS = [];
 let activeZone = "ALLE";
 let zoom = 1;
+let panX = 0, panY = 0;
+let dragging = false, dragStartX = 0, dragStartY = 0;
 const hlsInstances = [];
 
 async function loadCameras(){
@@ -166,20 +170,36 @@ function renderGrid(){
   });
 }
 function openModal(cam){
-  zoom=1; document.getElementById("m-title").textContent=cam.name;
+  zoom=1; panX=0; panY=0; document.getElementById("m-title").textContent=cam.name;
   const st=(cam.status||"unknown"); const ms=document.getElementById("m-status");
   ms.textContent=st.toUpperCase(); ms.className="st "+st;
-  const stage=document.getElementById("modal-stage"); stage.innerHTML=""; stage.style.transform="scale(1)";
+  const stage=document.getElementById("modal-stage"); stage.innerHTML=""; applyTransform();
   stage.appendChild(buildPlayer(cam)); document.getElementById("modal").classList.add("open");
 }
+function applyTransform(){
+  const stage=document.getElementById("modal-stage");
+  stage.style.transform="scale("+zoom+") translate("+(panX/zoom)+"px,"+(panY/zoom)+"px)";
+  stage.style.transition = dragging ? "none" : "transform .1s ease-out";
+  // pan-overlay vises kun n\u00e5r innzoomet, slik at iframe-en ellers er klikkbar
+  document.getElementById("pan-overlay").style.display = zoom>1 ? "block" : "none";
+}
 function closeModal(){ document.getElementById("modal").classList.remove("open"); document.getElementById("modal-stage").innerHTML=""; }
-function zoomStep(d){ zoom=Math.max(0.5,Math.min(3,zoom+d)); document.getElementById("modal-stage").style.transform="scale("+zoom+")"; }
-function zoomReset(){ zoom=1; document.getElementById("modal-stage").style.transform="scale(1)"; }
+function zoomStep(d){ zoom=Math.max(0.5,Math.min(3,zoom+d)); if(zoom<=1){panX=0;panY=0;} applyTransform(); }
+function zoomReset(){ zoom=1; panX=0; panY=0; applyTransform(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
 document.getElementById("modal-body").addEventListener("wheel",e=>{
   if(!document.getElementById("modal").classList.contains("open")) return;
   e.preventDefault(); zoomStep(e.deltaY>0?-0.1:0.1);
 },{passive:false});
+(function(){
+  const ov=document.getElementById("pan-overlay");
+  ov.addEventListener("mousedown",e=>{ dragging=true; dragStartX=e.clientX-panX; dragStartY=e.clientY-panY;
+    ov.classList.add("grabbing"); applyTransform(); });
+  window.addEventListener("mousemove",e=>{ if(!dragging) return;
+    panX=e.clientX-dragStartX; panY=e.clientY-dragStartY; applyTransform(); });
+  window.addEventListener("mouseup",()=>{ if(!dragging) return; dragging=false;
+    ov.classList.remove("grabbing"); applyTransform(); });
+})();
 function refreshAll(){ hlsInstances.forEach(h=>{try{h.destroy()}catch(e){}}); hlsInstances.length=0; loadCameras(); }
 function tick(){ document.getElementById("clock").textContent=new Date().toLocaleString('nb-NO',
   {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
