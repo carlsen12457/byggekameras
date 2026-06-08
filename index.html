@@ -45,7 +45,7 @@
   .meta h3{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#fff;transition:color .15s;}
   .card:hover .meta h3{color:var(--bm-yellow);}
   .meta .row{display:flex;justify-content:space-between;align-items:center;}
-  .meta .zone{font-size:11px;color:#888;letter-spacing:1px;text-transform:uppercase;}
+  .meta .zone{font-size:11px;color:#888;letter-spacing:.5px;font-variant-numeric:tabular-nums;}
   .meta .st{font-size:11px;font-weight:700;letter-spacing:1px;}
   .st.online{color:var(--green);}.st.offline{color:var(--red);}.st.unknown{color:var(--bm-yellow);}
   .empty{padding:80px 24px;text-align:center;color:#777;line-height:1.6;}
@@ -123,18 +123,23 @@ async function loadCameras(){
   renderFilter(); renderGrid();
 }
 
-function buildPlayer(cam){
+function buildPlayer(cam, onLoad){
   if(cam.stream_type === "iframe"){
     const f=document.createElement("iframe");
-    f.src=cam.stream_url; f.allow="autoplay; fullscreen"; f.loading="lazy"; return f;
+    f.src=cam.stream_url; f.allow="autoplay; fullscreen"; f.loading="lazy";
+    if(onLoad) f.addEventListener("load", onLoad);
+    return f;
   }
   if(cam.stream_type === "mp4"){
     const v=document.createElement("video");
-    v.src=cam.stream_url; v.autoplay=true; v.muted=true; v.loop=true; v.playsInline=true; return v;
+    v.src=cam.stream_url; v.autoplay=true; v.muted=true; v.loop=true; v.playsInline=true;
+    if(onLoad) v.addEventListener("loadeddata", onLoad);
+    return v;
   }
   if(cam.stream_type === "hls"){
     const v=document.createElement("video");
     v.autoplay=true; v.muted=true; v.playsInline=true; v.controls=true;
+    if(onLoad) v.addEventListener("loadeddata", onLoad);
     if(window.Hls && Hls.isSupported()){
       const h=new Hls(); h.loadSource(cam.stream_url); h.attachMedia(v); hlsInstances.push(h);
     }else if(v.canPlayType("application/vnd.apple.mpegurl")){ v.src=cam.stream_url; }
@@ -144,6 +149,7 @@ function buildPlayer(cam){
   d.style.cssText="color:#888;display:flex;align-items:center;justify-content:center;height:100%;";
   d.textContent="Ukjent strømtype"; return d;
 }
+function nowStr(){ return new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 
 function zones(){ return ["ALLE", ...new Set(CAMERAS.map(c=>c.zone||"Standard"))]; }
 function renderFilter(){
@@ -161,11 +167,16 @@ function renderGrid(){
   if(list.length===0){ grid.innerHTML='<div class="empty">Ingen kameraer ennå. Legg til via Admin.</div>'; return; }
   list.forEach(cam=>{
     const card=document.createElement("div"); card.className="card"; card.onclick=()=>openModal(cam);
-    const frame=document.createElement("div"); frame.className="frame"; frame.appendChild(buildPlayer(cam));
+    const frame=document.createElement("div"); frame.className="frame";
+    const tsId="ts-"+Math.random().toString(36).slice(2);
+    frame.appendChild(buildPlayer(cam, ()=>{
+      const el=document.getElementById(tsId);
+      if(el) el.textContent=nowStr();
+    }));
     const dot=document.createElement("div"); dot.className="dot "+(cam.status||"unknown"); frame.appendChild(dot);
     const meta=document.createElement("div"); meta.className="meta"; const st=(cam.status||"unknown");
-    meta.innerHTML='<h3>'+cam.name+'</h3><div class="row"><span class="zone">'+(cam.zone||"Standard")+
-      '</span><span class="st '+st+'">'+st.toUpperCase()+'</span></div>';
+    meta.innerHTML='<h3>'+cam.name+'</h3><div class="row"><span class="zone" id="'+tsId+'">Laster…</span>'+
+      '<span class="st '+st+'">'+st.toUpperCase()+'</span></div>';
     card.appendChild(frame); card.appendChild(meta); grid.appendChild(card);
   });
 }
@@ -204,6 +215,21 @@ function refreshAll(){ hlsInstances.forEach(h=>{try{h.destroy()}catch(e){}}); hl
 function tick(){ document.getElementById("clock").textContent=new Date().toLocaleString('nb-NO',
   {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 setInterval(tick,1000); tick();
+
+// Auto-oppdatering p\u00e5 faste 10-minutters-merker (10.00, 10.10, 10.20 ...),
+// med 5 sek buffer slik at nytt bilde er publisert f\u00f8r vi laster p\u00e5 nytt.
+function scheduleNextRefresh(){
+  const now=new Date();
+  const next=new Date(now);
+  const mins=now.getMinutes();
+  const nextMark=(Math.floor(mins/10)+1)*10;
+  next.setMinutes(nextMark, 5, 0);            // neste tier-merke + 5 sek
+  let delay=next-now;
+  if(delay<1000) delay+=600000;               // sikkerhetsmargin
+  setTimeout(()=>{ refreshAll(); scheduleNextRefresh(); }, delay);
+}
+scheduleNextRefresh();
+
 loadCameras();
 </script>
 </body>
