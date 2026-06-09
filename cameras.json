@@ -33,5 +33,12 @@
     "stream_type": "iframe",
     "zone": "Standard",
     "status": "online"
+  },
+  {
+    "name": "Lede (Larvik)",
+    "stream_url": "https://app.byggekamera.no/live/3b2db6f7-b86d-4ad5-b195-439168536a31/Larvik",
+    "stream_type": "iframe",
+    "zone": "Standard",
+    "status": "online"
   }
 ]
