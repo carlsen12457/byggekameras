@@ -40,5 +40,12 @@
     "stream_type": "iframe",
     "zone": "Standard",
     "status": "online"
+  },
+  {
+    "name": "Hotvet (Drammen)",
+    "stream_url": "https://app.byggekamera.no/live/68866565-60ed-432f-abf5-aee0cad80c3e/Drammen",
+    "stream_type": "iframe",
+    "zone": "Standard",
+    "status": "online"
   }
 ]
