@@ -5,35 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Betonmast — Byggeplasskameraer</title>
 <style>
-  :root{
-    --bm-yellow:#FFE600; --bm-black:#2C2C2A; --bm-bg:#1a1a19;
-    --bm-card:#222220; --bm-border:#3a3a37;
-    --green:#39d353; --red:#ff4d4d;
-  }
+  :root{--bm-yellow:#FFE600;--bm-black:#2C2C2A;--bm-bg:#1a1a19;--bm-card:#222220;--bm-border:#3a3a37;--green:#39d353;--red:#ff4d4d;}
   *{box-sizing:border-box;margin:0;padding:0;border-radius:0;}
   html,body{background:var(--bm-bg);color:#fff;font-family:'Calibri','Segoe UI',sans-serif;}
   body{min-height:100vh;}
-  .topbar{display:flex;align-items:center;justify-content:space-between;
-    background:var(--bm-black);padding:14px 24px;border-bottom:4px solid var(--bm-yellow);
-    position:sticky;top:0;z-index:40;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--bm-black);padding:14px 24px;border-bottom:4px solid var(--bm-yellow);position:sticky;top:0;z-index:40;}
   .brand{display:flex;align-items:center;gap:18px;}
   .brand .logo{height:26px;width:auto;display:block;}
   .brand .divider{width:1px;height:26px;background:var(--bm-border);}
   .brand .page-title{font-size:13px;letter-spacing:3px;color:#bbb;text-transform:uppercase;font-weight:600;}
   .controls{display:flex;align-items:center;gap:14px;}
   .clock{font-variant-numeric:tabular-nums;font-size:13px;color:#bbb;letter-spacing:1px;}
-  .btn{background:var(--bm-yellow);color:var(--bm-black);border:none;padding:9px 16px;
-    font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;cursor:pointer;
-    font-family:inherit;transition:filter .15s;}
+  .btn{background:var(--bm-yellow);color:var(--bm-black);border:none;padding:9px 16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;cursor:pointer;font-family:inherit;transition:filter .15s;}
   .btn:hover{filter:brightness(.9);}
   .btn.ghost{background:transparent;color:#bbb;border:1px solid var(--bm-border);}
   .btn.ghost:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);filter:none;}
-  .stripe{height:8px;background:repeating-linear-gradient(-55deg,
-    var(--bm-yellow),var(--bm-yellow) 14px,var(--bm-black) 14px,var(--bm-black) 28px);}
-  .filterbar{display:flex;gap:8px;padding:16px 24px 0;flex-wrap:wrap;}
-  .chip{background:var(--bm-card);color:#ccc;border:1px solid var(--bm-border);padding:6px 14px;
-    font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:all .15s;}
-  .chip.active{background:var(--bm-yellow);color:var(--bm-black);border-color:var(--bm-yellow);font-weight:700;}
+  .stripe{height:8px;background:repeating-linear-gradient(-55deg,var(--bm-yellow),var(--bm-yellow) 14px,var(--bm-black) 14px,var(--bm-black) 28px);}
+
+  /* Grid */
   .grid{display:grid;gap:16px;padding:16px 24px 40px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}
   .card{background:var(--bm-card);border:1px solid var(--bm-border);overflow:hidden;cursor:pointer;transition:border-color .15s;}
   .card:hover{border-color:var(--bm-yellow);}
@@ -49,22 +38,42 @@
   .meta .st{font-size:11px;font-weight:700;letter-spacing:1px;}
   .st.online{color:var(--green);}.st.offline{color:var(--red);}.st.unknown{color:var(--bm-yellow);}
   .empty{padding:80px 24px;text-align:center;color:#777;line-height:1.6;}
+
+  /* Fullscreen modal (grid) */
   .modal{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;}
   .modal.open{display:flex;}
-  .modal-head{position:absolute;top:0;left:0;right:0;z-index:10;
-    background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);padding:20px 24px;
-    display:flex;justify-content:space-between;align-items:flex-start;}
+  .modal-head{position:absolute;top:0;left:0;right:0;z-index:10;background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;}
   .modal-head h2{font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
   .modal-head .st{font-size:12px;font-weight:700;letter-spacing:1px;}
   .modal-actions{display:flex;gap:8px;}
-  .icon-btn{background:transparent;border:1px solid #444;color:#fff;width:40px;height:40px;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;font-family:inherit;transition:all .15s;}
+  .icon-btn{background:transparent;border:1px solid #444;color:#fff;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;font-family:inherit;transition:all .15s;}
   .icon-btn:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);}
   .modal-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;}
   .pan-overlay{position:absolute;inset:0;z-index:5;display:none;cursor:grab;}
   .pan-overlay.grabbing{cursor:grabbing;}
   .modal-stage{width:100%;height:100%;max-height:88vh;aspect-ratio:16/9;transform-origin:center center;}
   .modal-stage iframe,.modal-stage video{width:100%;height:100%;border:0;}
+
+  /* Carousel mode */
+  body.carousel-mode .stripe{display:none;}
+  .carousel{display:none;flex-direction:column;height:calc(100vh - 70px);padding:20px 24px;}
+  body.carousel-mode .carousel{display:flex;}
+  body.carousel-mode .grid,body.carousel-mode .topbar .controls .adminlink{display:none;}
+  .gridlink{display:none;}
+  body.carousel-mode .topbar .controls .gridlink{display:inline-flex;}
+  .car-stage{flex:1;position:relative;background:#000;border:1px solid var(--bm-border);overflow:hidden;min-height:0;}
+  .car-slot{position:absolute;inset:0;}
+  .car-slot iframe,.car-slot video{width:100%;height:100%;border:0;display:block;}
+  .car-dot{position:absolute;top:16px;right:16px;width:14px;height:14px;border-radius:50%;z-index:5;box-shadow:0 0 0 2px rgba(0,0,0,.5);}
+  .car-dot.online{background:var(--green);}.car-dot.offline{background:var(--red);}.car-dot.unknown{background:var(--bm-yellow);}
+  .car-caption{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(to top,rgba(0,0,0,.85),transparent);padding:40px 28px 20px;display:flex;justify-content:space-between;align-items:flex-end;}
+  .car-caption h2{font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+  .car-caption .st{font-size:14px;font-weight:700;letter-spacing:1px;}
+  .car-progress{height:4px;background:var(--bm-border);margin-top:14px;position:relative;overflow:hidden;}
+  .car-progress .bar{position:absolute;left:0;top:0;bottom:0;background:var(--bm-yellow);width:0;}
+  .car-pips{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+  .car-pips .pip{width:9px;height:9px;border-radius:50%;background:var(--bm-border);transition:background .2s;}
+  .car-pips .pip.active{background:var(--bm-yellow);}
 </style>
 </head>
 <body>
@@ -77,15 +86,29 @@
   </div>
   <div class="controls">
     <span class="clock" id="clock"></span>
-    <a class="btn ghost" href="admin.html">Admin</a>
-    <button class="btn" onclick="refreshAll()">↻ Oppdater</button>
+    <a class="btn ghost adminlink" href="?view=carousel">Karusell</a>
+    <a class="btn ghost adminlink" href="admin.html">Admin</a>
+    <button class="btn adminlink" onclick="refreshAll()">↻ Oppdater</button>
+    <a class="btn ghost gridlink" href="?">← Rutenett</a>
   </div>
 </div>
 <div class="stripe"></div>
 
-<div class="filterbar" id="filterbar"></div>
+<!-- Grid -->
 <div class="grid" id="grid"><div class="empty">Laster kameraer…</div></div>
 
+<!-- Carousel -->
+<div class="carousel" id="carousel">
+  <div class="car-stage">
+    <div class="car-slot" id="car-slot"></div>
+    <div class="car-dot online" id="car-dot"></div>
+    <div class="car-caption"><h2 id="car-name"></h2><span class="st online" id="car-st">ONLINE</span></div>
+  </div>
+  <div class="car-progress"><div class="bar" id="car-bar"></div></div>
+  <div class="car-pips" id="car-pips"></div>
+</div>
+
+<!-- Fullscreen modal (grid only) -->
 <div class="modal" id="modal">
   <div class="modal-head">
     <div><h2 id="m-title"></h2><span class="st" id="m-status"></span></div>
@@ -101,11 +124,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
+const params = new URLSearchParams(location.search);
+const VIEW = (params.get("view")||"grid").toLowerCase();
+const ZONE = params.get("zone");                 // valgfritt: begrens til én sone
+const ROTATE_MS = parseInt(params.get("rotate")||"10",10)*1000;  // sek per kamera, standard 10
+
 let CAMERAS = [];
-let activeZone = "ALLE";
-let zoom = 1;
-let panX = 0, panY = 0;
-let dragging = false, dragStartX = 0, dragStartY = 0;
+let zoom=1, panX=0, panY=0, dragging=false, dragStartX=0, dragStartY=0;
 const hlsInstances = [];
 
 async function loadCameras(){
@@ -113,14 +138,13 @@ async function loadCameras(){
     const res = await fetch("cameras.json?t=" + Date.now());
     if(!res.ok) throw new Error(res.status);
     CAMERAS = await res.json();
+    if(ZONE) CAMERAS = CAMERAS.filter(c=>(c.zone||"Standard")===ZONE);
   }catch(e){
     document.getElementById("grid").innerHTML =
-      '<div class="empty">Kunne ikke laste <code>cameras.json</code>.<br>' +
-      'Sjekk at filen ligger i samme mappe som <code>index.html</code>.<br>' +
-      '(Hvis du åpner lokalt: bruk en lokal server, ikke file:// — se README.)</div>';
+      '<div class="empty">Kunne ikke laste <code>cameras.json</code>.<br>Sjekk at filen ligger i samme mappe som <code>index.html</code>.</div>';
     return;
   }
-  renderFilter(); renderGrid();
+  if(VIEW==="carousel"){ startCarousel(); } else { renderGrid(); }
 }
 
 function buildPlayer(cam, onLoad){
@@ -151,28 +175,15 @@ function buildPlayer(cam, onLoad){
 }
 function nowStr(){ return new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 
-function zones(){ return ["ALLE", ...new Set(CAMERAS.map(c=>c.zone||"Standard"))]; }
-function renderFilter(){
-  const bar=document.getElementById("filterbar"); bar.innerHTML="";
-  if(zones().length<=2) return;
-  zones().forEach(z=>{
-    const c=document.createElement("button");
-    c.className="chip"+(z===activeZone?" active":""); c.textContent=z;
-    c.onclick=()=>{activeZone=z; renderFilter(); renderGrid();}; bar.appendChild(c);
-  });
-}
+/* ---------- GRID ---------- */
 function renderGrid(){
   const grid=document.getElementById("grid"); grid.innerHTML="";
-  const list=CAMERAS.filter(c=>activeZone==="ALLE"||c.zone===activeZone);
-  if(list.length===0){ grid.innerHTML='<div class="empty">Ingen kameraer ennå. Legg til via Admin.</div>'; return; }
-  list.forEach(cam=>{
+  if(CAMERAS.length===0){ grid.innerHTML='<div class="empty">Ingen kameraer.</div>'; return; }
+  CAMERAS.forEach(cam=>{
     const card=document.createElement("div"); card.className="card"; card.onclick=()=>openModal(cam);
     const frame=document.createElement("div"); frame.className="frame";
     const tsId="ts-"+Math.random().toString(36).slice(2);
-    frame.appendChild(buildPlayer(cam, ()=>{
-      const el=document.getElementById(tsId);
-      if(el) el.textContent=nowStr();
-    }));
+    frame.appendChild(buildPlayer(cam, ()=>{ const el=document.getElementById(tsId); if(el) el.textContent=nowStr(); }));
     const dot=document.createElement("div"); dot.className="dot "+(cam.status||"unknown"); frame.appendChild(dot);
     const meta=document.createElement("div"); meta.className="meta"; const st=(cam.status||"unknown");
     meta.innerHTML='<h3>'+cam.name+'</h3><div class="row"><span class="zone" id="'+tsId+'">Laster…</span>'+
@@ -191,42 +202,69 @@ function applyTransform(){
   const stage=document.getElementById("modal-stage");
   stage.style.transform="scale("+zoom+") translate("+(panX/zoom)+"px,"+(panY/zoom)+"px)";
   stage.style.transition = dragging ? "none" : "transform .1s ease-out";
-  // pan-overlay vises kun n\u00e5r innzoomet, slik at iframe-en ellers er klikkbar
   document.getElementById("pan-overlay").style.display = zoom>1 ? "block" : "none";
 }
 function closeModal(){ document.getElementById("modal").classList.remove("open"); document.getElementById("modal-stage").innerHTML=""; }
 function zoomStep(d){ zoom=Math.max(0.5,Math.min(3,zoom+d)); if(zoom<=1){panX=0;panY=0;} applyTransform(); }
 function zoomReset(){ zoom=1; panX=0; panY=0; applyTransform(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
-document.getElementById("modal-body").addEventListener("wheel",e=>{
-  if(!document.getElementById("modal").classList.contains("open")) return;
-  e.preventDefault(); zoomStep(e.deltaY>0?-0.1:0.1);
-},{passive:false});
 (function(){
-  const ov=document.getElementById("pan-overlay");
-  ov.addEventListener("mousedown",e=>{ dragging=true; dragStartX=e.clientX-panX; dragStartY=e.clientY-panY;
-    ov.classList.add("grabbing"); applyTransform(); });
-  window.addEventListener("mousemove",e=>{ if(!dragging) return;
-    panX=e.clientX-dragStartX; panY=e.clientY-dragStartY; applyTransform(); });
-  window.addEventListener("mouseup",()=>{ if(!dragging) return; dragging=false;
-    ov.classList.remove("grabbing"); applyTransform(); });
+  const body=document.getElementById("modal-body"), ov=document.getElementById("pan-overlay");
+  body.addEventListener("wheel",e=>{ if(!document.getElementById("modal").classList.contains("open")) return; e.preventDefault(); zoomStep(e.deltaY>0?-0.1:0.1); },{passive:false});
+  ov.addEventListener("mousedown",e=>{ dragging=true; dragStartX=e.clientX-panX; dragStartY=e.clientY-panY; ov.classList.add("grabbing"); applyTransform(); });
+  window.addEventListener("mousemove",e=>{ if(!dragging) return; panX=e.clientX-dragStartX; panY=e.clientY-dragStartY; applyTransform(); });
+  window.addEventListener("mouseup",()=>{ if(!dragging) return; dragging=false; ov.classList.remove("grabbing"); applyTransform(); });
 })();
+
+/* ---------- CAROUSEL ---------- */
+let carIdx=0, carTimer=null, barTimer=null;
+function startCarousel(){
+  document.body.classList.add("carousel-mode");
+  if(CAMERAS.length===0){ document.getElementById("car-name").textContent="Ingen kameraer"; return; }
+  renderPips();
+  showCar(0);
+}
+function renderPips(){
+  document.getElementById("car-pips").innerHTML =
+    CAMERAS.map((_,i)=>'<div class="pip'+(i===0?' active':'')+'"></div>').join('');
+}
+function showCar(i){
+  carIdx=(i+CAMERAS.length)%CAMERAS.length;
+  const cam=CAMERAS[carIdx];
+  const slot=document.getElementById("car-slot"); slot.innerHTML="";
+  slot.appendChild(buildPlayer(cam));
+  document.getElementById("car-name").textContent=cam.name;
+  const st=(cam.status||"unknown");
+  const cs=document.getElementById("car-st"); cs.textContent=st.toUpperCase(); cs.className="st "+st;
+  const cd=document.getElementById("car-dot"); cd.className="car-dot "+st;
+  document.querySelectorAll("#car-pips .pip").forEach((p,idx)=>p.classList.toggle("active",idx===carIdx));
+  restartRotation();
+}
+function restartRotation(){
+  if(carTimer) clearTimeout(carTimer);
+  if(barTimer) clearInterval(barTimer);
+  const bar=document.getElementById("car-bar");
+  let start=Date.now();
+  bar.style.width="0%";
+  barTimer=setInterval(()=>{
+    const pct=Math.min(100,(Date.now()-start)/ROTATE_MS*100);
+    bar.style.width=pct+"%";
+  },100);
+  carTimer=setTimeout(()=>showCar(carIdx+1), ROTATE_MS);
+}
+
+/* ---------- Felles ---------- */
 function refreshAll(){ hlsInstances.forEach(h=>{try{h.destroy()}catch(e){}}); hlsInstances.length=0; loadCameras(); }
-function tick(){ document.getElementById("clock").textContent=new Date().toLocaleString('nb-NO',
-  {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function tick(){ document.getElementById("clock").textContent=new Date().toLocaleString('nb-NO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 setInterval(tick,1000); tick();
 
-// Auto-oppdatering p\u00e5 faste 10-minutters-merker (10.00, 10.10, 10.20 ...),
-// med 5 sek buffer slik at nytt bilde er publisert f\u00f8r vi laster p\u00e5 nytt.
+// Auto-oppdatering på faste 10-minutters-merker (gjelder rutenett; karusellen bytter uansett bilde ved hvert slag)
 function scheduleNextRefresh(){
-  const now=new Date();
-  const next=new Date(now);
-  const mins=now.getMinutes();
-  const nextMark=(Math.floor(mins/10)+1)*10;
-  next.setMinutes(nextMark, 5, 0);            // neste tier-merke + 5 sek
-  let delay=next-now;
-  if(delay<1000) delay+=600000;               // sikkerhetsmargin
-  setTimeout(()=>{ refreshAll(); scheduleNextRefresh(); }, delay);
+  const now=new Date(); const next=new Date(now);
+  const nextMark=(Math.floor(now.getMinutes()/10)+1)*10;
+  next.setMinutes(nextMark,5,0);
+  let delay=next-now; if(delay<1000) delay+=600000;
+  setTimeout(()=>{ if(VIEW!=="carousel") refreshAll(); scheduleNextRefresh(); }, delay);
 }
 scheduleNextRefresh();
 

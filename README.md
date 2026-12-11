@@ -1,97 +1,71 @@
 # Betonmast — Byggeplasskameraer
 
 Statisk visningsside for byggeplasskameraer (byggekamera.no embeds).
-Ingen backend, ingen database, ingen credits — bare tre filer hostet på GitHub Pages.
+Ingen backend, ingen database, ingen credits — tre filer hostet på Cloudflare Pages / GitHub Pages.
 
 ## Filer
 
 | Fil            | Hva den gjør                                                        |
 |----------------|---------------------------------------------------------------------|
-| `index.html`   | Visningssiden. Leser `cameras.json` og viser kameraene i et grid.   |
+| `index.html`   | Visningssiden. Leser `cameras.json`. Har to visningsmodus (se under).|
 | `admin.html`   | Redigeringspanel. Legg til / rediger / slett / sorter kameraer.     |
-| `cameras.json` | Selve kameralista (data). Dette er den eneste filen du endrer ofte. |
+| `cameras.json` | Selve kameralista (data). Den eneste filen du endrer ofte.          |
+
+## Visnings-URL-er
+
+Samme `index.html` gir flere visninger, styrt av parametre i URL-en. Det gjør at du kan
+legge ulike URL-er inn i ulike iframes/skjermer uten at noen trenger å trykke på noe.
+
+| URL                                             | Visning                                           |
+|-------------------------------------------------|---------------------------------------------------|
+| `index.html`                                    | **Rutenett** — alle kameraer i grid (hovedvisning)|
+| `index.html?view=carousel`                      | **Karusell** — ett kamera om gangen, roterer selv hvert 10. sek. For infoskjerm (Fyresign o.l.) |
+| `index.html?view=carousel&rotate=20`            | Karusell med 20 sek per kamera                    |
+| `index.html?view=carousel&zone=Drammen`         | Karusell for kun kameraer i sonen «Drammen»       |
+| `index.html?zone=Sandefjord`                    | Rutenett for kun én sone                           |
+
+- `view` — `grid` (standard) eller `carousel`.
+- `rotate` — sekunder per kamera i karusell (standard 10).
+- `zone` — begrens visningen til kameraer med denne `zone`-verdien.
+
+Rutenettet har klikk-for-fullskjerm med zoom og pan, «sist hentet»-tidsstempel per kamera,
+og automatisk oppfrisking på faste 10-minutters-merker. Karusellen bytter bilde ved hvert slag,
+så den holder seg fersk av seg selv.
 
 ## Slik redigerer du kameraer
 
-1. Åpne `admin.html` (lokalt eller på den publiserte siden).
-2. Gjør endringene dine (legg til, rediger, flytt opp/ned, slett).
+1. Åpne `admin.html`.
+2. Gjør endringene (legg til, rediger, flytt opp/ned, slett).
 3. Trykk **Last ned cameras.json**.
 4. Legg den nedlastede `cameras.json` inn i repoet (erstatt den gamle) og commit.
-   Siden oppdateres automatisk innen ~1 minutt.
+   Alle visninger oppdateres automatisk innen ~1 minutt.
 
-> Endringer i admin lagres IKKE av seg selv — det er nedlastings-/commit-steget
-> som gjør dem live. Dette er prisen for gratis statisk hosting (ingen server som
-> kan skrive til fil).
+> Endringer i admin lagres IKKE av seg selv — det er nedlastings-/commit-steget som gjør dem live.
 
----
+## Hosting
 
-## Førstegangsoppsett: GitHub-repo + Pages
+Ligger i dag på Cloudflare Pages (`byggekameras.pages.dev`), koblet til GitHub-repoet.
+Hver gang du pusher til `main`, bygger Cloudflare siden på nytt automatisk.
 
-Du trenger en GitHub-konto. Alt under gjøres i nettleseren — ingen kommandolinje nødvendig.
-
-### 1. Lag repoet
-- Gå til https://github.com/new
-- **Repository name:** `byggekameras`
-- Sett til **Public** (feedene er allerede offentlige embeds)
-- Hak av **Add a README file** (valgfritt — du kan erstatte den med denne)
-- Klikk **Create repository**
-
-### 2. Last opp filene
-- I repoet: klikk **Add file → Upload files**
-- Dra inn `index.html`, `admin.html`, `cameras.json` (og evt. `README.md`)
-- Klikk **Commit changes**
-
-### 3. Slå på GitHub Pages
-- Gå til **Settings** (øverst i repoet) → **Pages** (venstremenyen)
-- Under **Source**: velg **Deploy from a branch**
-- **Branch:** `main`, mappe: `/ (root)` → klikk **Save**
-- Etter ~1 minutt ligger siden på:
-  `https://<brukernavn>.github.io/byggekameras/`
-  (for deg: `https://carlsen12457.github.io/byggekameras/`)
-
-Visningssiden er nå `…/byggekameras/` og admin på `…/byggekameras/admin.html`.
-
-### 4. (Valgfritt) Eget domene
-Vil du ha f.eks. `kameraer.betonmast…` i stedet for github.io-adressen:
-- Legg domenet inn under **Settings → Pages → Custom domain**
-- IT må peke en CNAME i DNS til `<brukernavn>.github.io`
-- Alternativt: flytt filene til **Cloudflare Pages** (samme gratisprinsipp, enklere egendomene).
-
----
-
-## Oppdatere via Claude Code (for større endringer)
-
-Siden dataene ligger i `cameras.json`, kan Claude Code redigere lista og pushe for deg.
-Nyttig ved batch-endringer ("legg til disse fem kameraene fra e-posten", "bytt domene
-på alle URL-er", "sorter etter region").
-
-I repoet med Claude Code kan du f.eks. si:
-
-> Oppdater `cameras.json`: legg til et nytt kamera "Brygga (Larvik)" med URL
-> https://app.byggekamera.no/live/… , type iframe, sone Standard, status online.
-> Commit og push.
-
-Reglene for `cameras.json` (slik at den alltid validerer):
-- Filen er et JSON-array av objekter.
-- Hvert objekt har feltene: `name`, `stream_url`, `stream_type`, `zone`, `status`.
-- `stream_type`: `"iframe"` | `"hls"` | `"mp4"` (byggekamera.no = `iframe`).
-- `status`: `"online"` | `"offline"` | `"unknown"`.
-- Rekkefølgen i arrayet = visningsrekkefølgen på siden.
-
----
-
-## Teste lokalt
-
-Åpne IKKE `index.html` direkte via `file://` — da blokkerer nettleseren `fetch` av
-`cameras.json`. Bruk en enkel lokal server i mappen:
+### Teste lokalt
+Åpne IKKE `index.html` via `file://` — da blokkerer nettleseren `fetch` av `cameras.json`.
+Bruk en lokal server i mappen:
 
 ```
 python -m http.server 8000
 ```
 
-Gå så til `http://localhost:8000/`. (Admin fungerer på samme måte.)
+Gå så til `http://localhost:8000/`.
+
+## Oppdatere via Claude Code (for større endringer)
+
+Kameralista ligger i `cameras.json`. Reglene for at den alltid validerer:
+- JSON-array av objekter.
+- Hvert objekt har: `name`, `stream_url`, `stream_type`, `zone`, `status`.
+- `stream_type`: `"iframe"` | `"hls"` | `"mp4"` (byggekamera.no = `iframe`).
+- `status`: `"online"` | `"offline"` | `"unknown"`.
+- Rekkefølgen i arrayet = visningsrekkefølgen.
 
 ## Merknader
-- Alle `stream_url` bør være `https://` — GitHub Pages tvinger HTTPS, og `http://`
-  blir blokkert som "mixed content".
+- Alle `stream_url` bør være `https://` (Pages tvinger HTTPS; `http://` blir blokkert som mixed content).
 - byggekamera.no tillater iframe-embedding (samme som brukes på Fyresign-skjermene).

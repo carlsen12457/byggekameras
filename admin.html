@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Betonmast \u2014 Admin</title>
+<title>Betonmast — Admin</title>
 <style>
   :root{--bm-yellow:#FFE600;--bm-black:#2C2C2A;--bm-bg:#1a1a19;--bm-card:#222220;--bm-border:#3a3a37;--green:#39d353;--red:#ff4d4d;}
   *{box-sizing:border-box;margin:0;padding:0;border-radius:0;}
@@ -67,7 +67,7 @@
   <div class="banner">
     Dette panelet redigerer kameraene i nettleseren. Endringene lagres <b>ikke</b> automatisk &mdash;
     n&aring;r du er ferdig, trykk <b>Last ned cameras.json</b> og legg den oppdaterte filen i repoet
-    (eller be Claude Code committe den). Da g&aring;r endringene live.
+    (eller be Claude Code committe den). Da g&aring;r endringene live p&aring; alle visninger.
   </div>
   <div class="toolbar">
     <button class="btn" onclick="openEdit(-1)">+ Legg til nytt kamera</button>
@@ -94,7 +94,8 @@
       <div class="field"><label>Str&oslash;mtype</label>
         <select id="f-type"><option value="iframe">iframe (byggekamera.no)</option>
         <option value="hls">hls (.m3u8)</option><option value="mp4">mp4</option></select></div>
-      <div class="field"><label>Sone</label><input id="f-zone" placeholder="Standard" value="Standard"></div>
+      <div class="field"><label>Sone</label><input id="f-zone" placeholder="Standard" value="Standard">
+        <div class="hint">Brukes for én-sone-visning, f.eks. index.html?view=carousel&amp;zone=Drammen</div></div>
       <div class="field"><label>Status</label>
         <select id="f-status"><option value="online">online</option>
         <option value="offline">offline</option><option value="unknown">unknown</option></select></div>
