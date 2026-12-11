@@ -22,13 +22,6 @@
   .btn.ghost:hover{border-color:var(--bm-yellow);color:var(--bm-yellow);filter:none;}
   .stripe{height:8px;background:repeating-linear-gradient(-55deg,var(--bm-yellow),var(--bm-yellow) 14px,var(--bm-black) 14px,var(--bm-black) 28px);}
 
-  /* Weather chip (shared) */
-  .wx{display:inline-flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .wx .temp{font-weight:700;}
-  .wx .sym{font-size:1.1em;}
-  .wx .wind,.wx .precip{color:#9a9a92;font-size:.9em;}
-  .wx .precip.has{color:#6cb8ff;}
-
   /* Grid */
   .grid{display:grid;gap:16px;padding:16px 24px 40px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}
   .card{background:var(--bm-card);border:1px solid var(--bm-border);overflow:hidden;cursor:pointer;transition:border-color .15s;}
@@ -37,7 +30,6 @@
   .frame iframe,.frame video{width:100%;height:100%;border:0;display:block;}
   .dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;z-index:5;box-shadow:0 0 0 2px rgba(0,0,0,.4);}
   .dot.online{background:var(--green);}.dot.offline{background:var(--red);}.dot.unknown{background:var(--bm-yellow);}
-  .wx-badge{position:absolute;top:8px;left:8px;z-index:5;background:rgba(20,20,19,.82);border:1px solid var(--bm-border);padding:4px 9px;font-size:12px;}
   .meta{padding:12px 14px;display:flex;flex-direction:column;gap:6px;}
   .meta h3{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#fff;transition:color .15s;}
   .card:hover .meta h3{color:var(--bm-yellow);}
@@ -75,7 +67,6 @@
   .car-slot iframe,.car-slot video{width:100%;height:100%;border:0;display:block;}
   .car-dot{position:absolute;top:16px;right:16px;width:14px;height:14px;border-radius:50%;z-index:5;box-shadow:0 0 0 2px rgba(0,0,0,.5);}
   .car-dot.online{background:var(--green);}.car-dot.offline{background:var(--red);}.car-dot.unknown{background:var(--bm-yellow);}
-  .car-wx{position:absolute;top:14px;left:16px;z-index:6;background:rgba(20,20,19,.82);border:1px solid var(--bm-border);padding:7px 13px;font-size:16px;}
   .car-caption{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(to top,rgba(0,0,0,.85),transparent);padding:40px 28px 20px;display:flex;justify-content:space-between;align-items:flex-end;}
   .car-caption h2{font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
   .car-caption .st{font-size:14px;font-weight:700;letter-spacing:1px;}
@@ -94,7 +85,6 @@
   .g4-cell.empty-cell{background:#141413;border-style:dashed;}
   .g4-dot{position:absolute;top:10px;right:10px;width:11px;height:11px;border-radius:50%;z-index:5;box-shadow:0 0 0 2px rgba(0,0,0,.5);}
   .g4-dot.online{background:var(--green);}.g4-dot.offline{background:var(--red);}.g4-dot.unknown{background:var(--bm-yellow);}
-  .g4-wx{position:absolute;top:8px;left:8px;z-index:6;background:rgba(20,20,19,.82);border:1px solid var(--bm-border);padding:3px 8px;font-size:12px;}
   .g4-cap{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(to top,rgba(0,0,0,.8),transparent);padding:24px 14px 10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:15px;}
   .g4-foot{display:flex;align-items:center;gap:18px;margin-top:12px;}
   .g4-progress{flex:1;height:4px;background:var(--bm-border);position:relative;overflow:hidden;}
@@ -128,7 +118,6 @@
 <div class="carousel" id="carousel">
   <div class="car-stage">
     <div class="car-slot" id="car-slot"></div>
-    <div class="car-wx wx" id="car-wx"></div>
     <div class="car-dot online" id="car-dot"></div>
     <div class="car-caption"><h2 id="car-name"></h2><span class="st online" id="car-st">ONLINE</span></div>
   </div>
@@ -186,7 +175,6 @@ async function loadCameras(){
   if(VIEW==="carousel"){ startCarousel(); }
   else if(VIEW==="grid4"){ startGrid4(); }
   else { renderGrid(); }
-  loadAllWeather();
 }
 
 function buildPlayer(cam, onLoad){
@@ -217,64 +205,6 @@ function buildPlayer(cam, onLoad){
 }
 function nowStr(){ return new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 
-/* ---------- WEATHER (met.no) ---------- */
-// Symbolkode (met.no) -> emoji. Forenklet, dekker de vanlige.
-function wxEmoji(code){
-  if(!code) return "";
-  const c=code.replace(/_(day|night|polartwilight)$/,"");
-  const map={clearsky:"☀️",fair:"🌤️",partlycloudy:"⛅",cloudy:"☁️",
-    fog:"🌫️",lightrain:"🌦️",rain:"🌧️",heavyrain:"🌧️",lightrainshowers:"🌦️",rainshowers:"🌦️",heavyrainshowers:"🌧️",
-    lightsnow:"🌨️",snow:"❄️",heavysnow:"❄️",snowshowers:"🌨️",lightsnowshowers:"🌨️",
-    sleet:"🌧️",sleetshowers:"🌧️",thunder:"⛈️",rainandthunder:"⛈️"};
-  return map[c]||"☁️";
-}
-const wxCache={};
-async function getWeather(cam){
-  if(cam.lat==null||cam.lon==null) return null;
-  const key=cam.lat.toFixed(3)+","+cam.lon.toFixed(3);
-  if(wxCache[key]) return wxCache[key];
-  try{
-    const url="https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+cam.lat+"&lon="+cam.lon;
-    const r=await fetch(url);
-    if(!r.ok) throw new Error(r.status);
-    const j=await r.json();
-    const ts=j.properties.timeseries[0];
-    const inst=ts.data.instant.details;
-    const next1=ts.data.next_1_hours;
-    const wx={
-      temp:Math.round(inst.air_temperature),
-      wind:Math.round(inst.wind_speed),
-      precip: next1 ? next1.details.precipitation_amount : null,
-      symbol: next1 ? next1.summary.symbol_code : null
-    };
-    wxCache[key]=wx; return wx;
-  }catch(e){ return null; }
-}
-function wxHtml(wx){
-  if(!wx) return "";
-  let s='<span class="temp">'+wx.temp+'°</span>';
-  if(wx.symbol) s+='<span class="sym">'+wxEmoji(wx.symbol)+'</span>';
-  s+='<span class="wind">'+wx.wind+' m/s</span>';
-  if(wx.precip!=null){
-    const has=wx.precip>0;
-    s+='<span class="precip'+(has?' has':'')+'">'+(has?(wx.precip+' mm'):'0 mm')+'</span>';
-  }
-  return s;
-}
-async function loadAllWeather(){
-  // Grid-kort
-  for(const [i,cam] of CAMERAS.entries()){
-    const wx=await getWeather(cam);
-    if(!wx) continue;
-    document.querySelectorAll('[data-wx="'+i+'"]').forEach(el=>{ el.innerHTML=wxHtml(wx); el.style.display="inline-flex"; });
-  }
-  // Karusell/2x2 oppdaterer sitt eget overlegg når de bytter kamera (se showCar/renderG4)
-  refreshActiveOverlayWeather();
-}
-async function refreshActiveOverlayWeather(){
-  if(VIEW==="carousel"){ updateCarWx(); }
-}
-
 /* ---------- GRID ---------- */
 function renderGrid(){
   const grid=document.getElementById("grid"); grid.innerHTML="";
@@ -285,7 +215,6 @@ function renderGrid(){
     const tsId="ts-"+Math.random().toString(36).slice(2);
     frame.appendChild(buildPlayer(cam, ()=>{ const el=document.getElementById(tsId); if(el) el.textContent=nowStr(); }));
     const dot=document.createElement("div"); dot.className="dot "+(cam.status||"unknown"); frame.appendChild(dot);
-    const wxb=document.createElement("div"); wxb.className="wx-badge wx"; wxb.setAttribute("data-wx",i); wxb.style.display="none"; frame.appendChild(wxb);
     const meta=document.createElement("div"); meta.className="meta"; const st=(cam.status||"unknown");
     meta.innerHTML='<h3>'+cam.name+'</h3><div class="row"><span class="zone" id="'+tsId+'">Laster…</span>'+
       '<span class="st '+st+'">'+st.toUpperCase()+'</span></div>';
@@ -325,10 +254,6 @@ function startCarousel(){
   document.getElementById("car-pips").innerHTML=CAMERAS.map((_,i)=>'<div class="pip'+(i===0?' active':'')+'"></div>').join('');
   showCar(0);
 }
-async function updateCarWx(){
-  const wx=await getWeather(CAMERAS[carIdx]);
-  document.getElementById("car-wx").innerHTML = wx ? wxHtml(wx) : "";
-}
 function showCar(i){
   carIdx=(i+CAMERAS.length)%CAMERAS.length;
   const cam=CAMERAS[carIdx];
@@ -339,7 +264,6 @@ function showCar(i){
   const cs=document.getElementById("car-st"); cs.textContent=st.toUpperCase(); cs.className="st "+st;
   document.getElementById("car-dot").className="car-dot "+st;
   document.querySelectorAll("#car-pips .pip").forEach((p,idx)=>p.classList.toggle("active",idx===carIdx));
-  updateCarWx();
   restartRotation(document.getElementById("car-bar"), ()=>showCar(carIdx+1));
 }
 
@@ -369,10 +293,8 @@ async function renderG4(start){
     const cell=document.createElement("div"); cell.className="g4-cell";
     cell.appendChild(buildPlayer(cam));
     const dot=document.createElement("div"); dot.className="g4-dot "+(cam.status||"unknown"); cell.appendChild(dot);
-    const wxb=document.createElement("div"); wxb.className="g4-wx wx"; wxb.style.display="none"; cell.appendChild(wxb);
     const cap=document.createElement("div"); cap.className="g4-cap"; cap.textContent=cam.name; cell.appendChild(cap);
     stage.appendChild(cell);
-    getWeather(cam).then(wx=>{ if(wx){ wxb.innerHTML=wxHtml(wx); wxb.style.display="inline-flex"; } });
   }
   // teller: hvor vinduet starter, av totalt
   document.getElementById("g4-count").textContent = (n<=4) ? (n+" kameraer") : ((g4Start+1)+" – "+(((g4Start+shown-1)%n)+1)+" av "+n);
@@ -410,8 +332,6 @@ function scheduleNextRefresh(){
   setTimeout(()=>{ if(VIEW==="grid") refreshAll(); scheduleNextRefresh(); }, delay);
 }
 scheduleNextRefresh();
-// Vær oppdateres hvert 15. min uansett visning
-setInterval(()=>{ for(const k in wxCache) delete wxCache[k]; loadAllWeather(); }, 900000);
 
 loadCameras();
 </script>

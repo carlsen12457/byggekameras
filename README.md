@@ -36,15 +36,8 @@ uten tomme ruter og uten rotasjon.
 
 Topbaren i rutenettet har knapper til **Karusell** og **2×2**, og disse visningene har en **← Rutenett**-knapp tilbake.
 
-## Væroverlegg
-
-Hvert kamera kan vise sanntidsvær (temperatur, symbol, vind, nedbør neste time) hentet fra
-met.no. Det krever at kameraet har `lat` og `lon` i `cameras.json` — fyll dem inn i admin
-(«Koordinater (for vær)»). Mangler koordinatene, vises bare bildet uten væroverlegg.
-Været oppdateres automatisk hvert 15. minutt.
-
-> met.no er gratis og krever ingen nøkkel. Koordinatene som ligger inne nå er bysentrum —
-> finjuster til den faktiske byggeplassen i admin for presist vær.
+> Byggekamera.no viser selv temperatur og vind nede i hvert kamerabilde, så siden legger
+> ikke på noe eget væroverlegg.
 
 Rutenettet har klikk-for-fullskjerm med zoom og pan, «sist hentet»-tidsstempel per kamera,
 og automatisk oppfrisking på faste 10-minutters-merker. Karusellen bytter bilde ved hvert slag,
